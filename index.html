@@ -1,22 +1,126 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <base href="/usd-calendar/">
+<base href="/usd-calendar/">
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
   <meta name="description" content="Календарь средних курсов продажи доллара США по данным MIG.kz">
   <meta name="theme-color" content="#850000">
+
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="USD Calendar">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
   <title>USD Calendar</title>
+
+  <style>
+    #installBox {
+      display: none;
+      position: fixed;
+      z-index: 99999;
+      left: 16px;
+      right: 16px;
+      bottom: 20px;
+      padding: 22px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 5px 30px rgba(0,0,0,0.25);
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    #installBox h3 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      color: #850000;
+    }
+
+    #installBox p {
+      font-size: 15px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    #installBox button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 22px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #installButton {
+      background: #850000;
+      color: white;
+      margin-right: 8px;
+    }
+
+    #laterButton {
+      background: #eeeeee;
+      color: #333;
+    }
+  </style>
 </head>
+
 <body>
+
+  <div id="installBox">
+    <h3>USD Calendar</h3>
+    <p>Установить приложение на своё устройство?</p>
+    <button id="installButton">Установить</button>
+    <button id="laterButton">Позже</button>
+  </div>
+
+  <script>
+    let deferredPrompt = null;
+
+    const installBox = document.getElementById('installBox');
+    const installButton = document.getElementById('installButton');
+    const laterButton = document.getElementById('laterButton');
+
+    function isInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+             window.navigator.standalone === true;
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+
+      if (isInstalled()) return;
+
+      deferredPrompt = event;
+      installBox.style.display = 'block';
+    });
+
+    installButton.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+
+      deferredPrompt.prompt();
+
+      await deferredPrompt.userChoice;
+
+      deferredPrompt = null;
+      installBox.style.display = 'none';
+    });
+
+    laterButton.addEventListener('click', () => {
+      installBox.style.display = 'none';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBox.style.display = 'none';
+      deferredPrompt = null;
+    });
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
+
 </body>
 </html>
